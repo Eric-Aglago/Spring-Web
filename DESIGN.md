@@ -126,3 +126,17 @@ The key lookup happens **before** the slot check. That's why the retry in row 2 
 - Concurrency test: two threads with the same key give one booking.
 - Cancellation keeps the record and adds a history event, and the freed slot can be booked again.
 - All 13 shipped tests are run after every change.
+
+## 12. Design rationale
+
+**Why an Idempotency-Key header, not a duplicate-detection rule.** "Same table, same time, same name" can't tell a retry from a genuine second booking: two friends can book back-to-back tables under one name. Only the client knows whether two requests are the same attempt, so the client says so with a key. This is the same pattern Stripe and the IETF Idempotency-Key draft use, so app developers already know it. A retry gets exactly the response it missed, which means the app needs no special retry handling.
+
+**Why check the key before the slot.** If the slot were checked first, a retry would collide with its own booking and return 409. The client would then think the booking failed when it actually succeeded, which is the worst outcome.
+
+**Why one lock around check-and-save.** "Is the slot free?" followed by "save" is a race: two requests can both see the slot free. Holding one lock across the check and the write makes them a single step. The concurrency test fires 8 requests at once to prove only one wins.
+
+**Why 409 for a taken slot, 422 for key reuse, and 400 for too many guests.** 409 means the request was fine but the restaurant's state blocks it: try another time. 422 means the client broke the idempotency contract, which is a bug for developers rather than a diner problem, and the IETF draft names 422 for it. A party too large for a table is wrong input whatever the state, so it gets 400 with the field named, like other validation errors.
+
+**Why a new resource.** See §2: the original endpoints are a published contract.
+
+**How the waitlist lands.** See §8. Every change is additive, so there's no `/v2`.
