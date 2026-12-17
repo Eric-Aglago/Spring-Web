@@ -1,6 +1,7 @@
 package com.selassies.table.web;
 
 import com.selassies.table.controller.BookingController;
+import com.selassies.table.controller.TableAvailabilityController;
 import com.selassies.table.web.GlobalExceptionHandler.ApiError;
 import java.util.Map;
 import org.springframework.core.Ordered;
@@ -20,7 +21,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  * as {@link GlobalExceptionHandler}.
  */
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = BookingController.class)
+@RestControllerAdvice(assignableTypes = {BookingController.class,
+        TableAvailabilityController.class})
 public class BookingRequestErrorHandler {
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
