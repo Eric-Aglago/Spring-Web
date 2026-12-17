@@ -8,11 +8,11 @@ Run everything with `mvn test`. The result at hand-over: **43 tests, 0 failures*
 |---|---|---|
 | `TableApiTest` (shipped, unchanged) | 5 | The original table endpoints behave as before |
 | `ReservationApiTest` (shipped, unchanged) | 8 | The original reservation endpoints behave as before |
-| `booking/BookingApiTest` | 21 | Happy path (201 + Location + history, phone not leaked); **retry with the same key returns the same booking and the count stays at 1**; same key with a different body gives 422 and creates nothing; overlapping sitting gives 409 with a clear message; back-to-back sittings are allowed; clash with an original reservation gives 409; unknown table/booking gives 404; invalid fields, past date, party too large, time outside hours, missing or over-long key, malformed JSON and a non-numeric id all give 400 in the `ApiError` shape; list filters; cancellation keeps the record, is idempotent and frees the slot |
-| `booking/BookingConcurrencyTest` | 2 | 8 threads sending the **same key at once** create 1 booking; 8 threads with different keys for one sitting give 1 booking and 7 conflicts |
-| `booking/AvailabilityApiTest` | 4 | Free sittings on an empty day; overlapping sittings left out; 404; missing date gives 400 |
-| `booking/OriginalEndpointsUnchangedTest` | 2 | Malformed JSON and a non-numeric id on the original endpoints still give the inherited empty 400 |
-| `booking/OpenApiContractTest` | 1 | The OpenAPI document lists 201/400/404/409/422 for creating a booking, and the `ApiError` schema |
+| `BookingApiTest` | 21 | Happy path (201 + Location + history, phone not leaked); **retry with the same key returns the same booking and the count stays at 1**; same key with a different body gives 422 and creates nothing; overlapping sitting gives 409 with a clear message; back-to-back sittings are allowed; clash with an original reservation gives 409; unknown table/booking gives 404; invalid fields, past date, party too large, time outside hours, missing or over-long key, malformed JSON and a non-numeric id all give 400 in the `ApiError` shape; list filters; cancellation keeps the record, is idempotent and frees the slot |
+| `BookingConcurrencyTest` | 2 | 8 threads sending the **same key at once** create 1 booking; 8 threads with different keys for one sitting give 1 booking and 7 conflicts |
+| `AvailabilityApiTest` | 4 | Free sittings on an empty day; overlapping sittings left out; 404; missing date gives 400 |
+| `OriginalEndpointsUnchangedTest` | 2 | Malformed JSON and a non-numeric id on the original endpoints still give the inherited empty 400 |
+| `OpenApiContractTest` | 1 | The OpenAPI document lists 201/400/404/409/422 for creating a booking, and the `ApiError` schema |
 
 ## What is not covered (honestly)
 

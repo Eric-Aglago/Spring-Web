@@ -16,7 +16,7 @@ public final class Booking {
     private final List<BookingEvent> history;
 
     public Booking(Long id, BookingDetails details, BookingStatus status,
-                   List<BookingEvent> history) {
+            List<BookingEvent> history) {
         this.id = id;
         this.details = details;
         this.status = status;

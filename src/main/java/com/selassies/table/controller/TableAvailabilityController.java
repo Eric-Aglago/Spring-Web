@@ -31,6 +31,9 @@ public class TableAvailabilityController {
         this.service = service;
     }
 
+    /**
+     * Lists the free sittings at a table on a date.
+     */
     @Operation(summary = "List the free sittings at a table on a date")
     @ApiResponse(responseCode = "200", description = "The free start times")
     @ApiResponse(responseCode = "400", description = ApiErrorResponses.BAD_REQUEST,

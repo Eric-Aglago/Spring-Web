@@ -38,12 +38,18 @@ public class TableController {
         this.service = service;
     }
 
+    /**
+     * Lists all tables.
+     */
     @Operation(summary = "List the tables")
     @GetMapping
     public List<TableResponse> list() {
         return service.list();
     }
 
+    /**
+     * Returns one table.
+     */
     @Operation(summary = "Fetch one table")
     @ApiResponse(responseCode = "200", description = "The table")
     @ApiResponse(responseCode = "404", description = ApiErrorResponses.NOT_FOUND,
@@ -53,6 +59,9 @@ public class TableController {
         return service.get(id);
     }
 
+    /**
+     * Adds a table and points to it with Location.
+     */
     @Operation(summary = "Add a table")
     @ApiResponse(responseCode = "201", description = "Created; Location points to it")
     @ApiResponse(responseCode = "400", description = ApiErrorResponses.BAD_REQUEST,
@@ -67,6 +76,9 @@ public class TableController {
         return ResponseEntity.created(location).body(created);
     }
 
+    /**
+     * Replaces a table's details.
+     */
     @Operation(summary = "Change a table")
     @ApiResponse(responseCode = "200", description = "The updated table")
     @ApiResponse(responseCode = "400", description = ApiErrorResponses.BAD_REQUEST,
@@ -75,10 +87,13 @@ public class TableController {
             content = @Content(schema = @Schema(implementation = ApiError.class)))
     @PutMapping("/{id}")
     public TableResponse update(@PathVariable Long id,
-                                @Valid @RequestBody TableRequest request) {
+            @Valid @RequestBody TableRequest request) {
         return service.update(id, request);
     }
 
+    /**
+     * Removes a table.
+     */
     @Operation(summary = "Remove a table")
     @ApiResponse(responseCode = "204", description = "Removed")
     @ApiResponse(responseCode = "404", description = ApiErrorResponses.NOT_FOUND,

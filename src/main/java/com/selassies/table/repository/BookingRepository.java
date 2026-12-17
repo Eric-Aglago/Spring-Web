@@ -19,12 +19,18 @@ public class BookingRepository {
     private final Map<Long, Booking> store = new ConcurrentHashMap<>();
     private final AtomicLong sequence = new AtomicLong();
 
+    /**
+     * Returns every booking, cancelled ones included, in id order.
+     */
     public List<Booking> findAll() {
         return store.values().stream()
                 .sorted(Comparator.comparing(Booking::getId))
                 .toList();
     }
 
+    /**
+     * Returns the bookings for one table on one day.
+     */
     public List<Booking> findByTableAndDate(Long tableId, LocalDate date) {
         return findAll().stream()
                 .filter(booking -> booking.getDetails().tableId().equals(tableId))
@@ -32,6 +38,9 @@ public class BookingRepository {
                 .toList();
     }
 
+    /**
+     * Finds a booking by id.
+     */
     public Optional<Booking> findById(Long id) {
         return Optional.ofNullable(store.get(id));
     }

@@ -47,6 +47,9 @@ public class BookingController {
         this.service = service;
     }
 
+    /**
+     * Reserves a table, or replays the original booking for a retried key.
+     */
     @Operation(summary = "Reserve a table",
             description = "Send a new Idempotency-Key (for example a UUID) per booking attempt "
                     + "and reuse it on retries. A retry returns the original booking and "
@@ -83,6 +86,9 @@ public class BookingController {
         return response.body(result.booking());
     }
 
+    /**
+     * Returns one booking with its history.
+     */
     @Operation(summary = "Fetch one booking with its history")
     @ApiResponse(responseCode = "200", description = "The booking")
     @ApiResponse(responseCode = "404", description = ApiErrorResponses.NOT_FOUND,
@@ -92,6 +98,9 @@ public class BookingController {
         return service.get(id);
     }
 
+    /**
+     * Lists bookings, optionally narrowed by date and table.
+     */
     @Operation(summary = "List bookings, optionally for one date and/or table")
     @ApiResponse(responseCode = "200", description = "The bookings, cancelled ones included")
     @ApiResponse(responseCode = "400", description = ApiErrorResponses.BAD_REQUEST,
@@ -104,6 +113,9 @@ public class BookingController {
         return service.list(date, tableId);
     }
 
+    /**
+     * Cancels a booking, keeping its record.
+     */
     @Operation(summary = "Cancel a booking",
             description = "The booking is kept with status CANCELLED and a history entry. "
                     + "Cancelling again returns the same result.")

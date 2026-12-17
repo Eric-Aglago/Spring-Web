@@ -1,4 +1,4 @@
-package com.selassies.table.booking;
+package com.selassies.table;
 
 import static org.hamcrest.Matchers.endsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.selassies.table.service.BookingService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -152,7 +153,7 @@ class BookingApiTest {
 
     @Test
     void rejectsAnOverlongIdempotencyKey() throws Exception {
-        book("k".repeat(65), BODY)
+        book("k".repeat(BookingService.MAX_KEY_LENGTH + 1), BODY)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fields['Idempotency-Key']").exists());
     }

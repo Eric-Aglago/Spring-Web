@@ -10,6 +10,9 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class ClockConfig {
 
+    /**
+     * The UTC system clock.
+     */
     @Bean
     public Clock clock() {
         return Clock.systemUTC();

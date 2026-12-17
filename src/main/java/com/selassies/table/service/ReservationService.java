@@ -38,6 +38,11 @@ public class ReservationService {
                 .toList();
     }
 
+    /**
+     * Returns one reservation.
+     *
+     * @throws NotFoundException when the reservation does not exist
+     */
     public ReservationResponse get(Long id) {
         return toResponse(find(id));
     }

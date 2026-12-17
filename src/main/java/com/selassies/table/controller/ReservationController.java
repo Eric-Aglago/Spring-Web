@@ -43,6 +43,9 @@ public class ReservationController {
         this.service = service;
     }
 
+    /**
+     * Lists reservations, optionally for one date.
+     */
     @Operation(summary = "List reservations, optionally for one date")
     @ApiResponse(responseCode = "200", description = "The reservations")
     @ApiResponse(responseCode = "400", description = ApiErrorResponses.BAD_REQUEST,
@@ -54,6 +57,9 @@ public class ReservationController {
         return service.list(date);
     }
 
+    /**
+     * Returns one reservation.
+     */
     @Operation(summary = "Fetch one reservation")
     @ApiResponse(responseCode = "200", description = "The reservation")
     @ApiResponse(responseCode = "404", description = ApiErrorResponses.NOT_FOUND,
@@ -63,6 +69,9 @@ public class ReservationController {
         return service.get(id);
     }
 
+    /**
+     * Stores a reservation and points to it with Location.
+     */
     @Operation(summary = "Make a reservation (not retry-safe)")
     @ApiResponse(responseCode = "201", description = "Created; Location points to it")
     @ApiResponse(responseCode = "400", description = ApiErrorResponses.BAD_REQUEST,
@@ -80,6 +89,9 @@ public class ReservationController {
         return ResponseEntity.created(location).body(created);
     }
 
+    /**
+     * Replaces a reservation's details.
+     */
     @Operation(summary = "Change a reservation")
     @ApiResponse(responseCode = "200", description = "The updated reservation")
     @ApiResponse(responseCode = "400", description = ApiErrorResponses.BAD_REQUEST,
@@ -88,10 +100,13 @@ public class ReservationController {
             content = @Content(schema = @Schema(implementation = ApiError.class)))
     @PutMapping("/{id}")
     public ReservationResponse update(@PathVariable Long id,
-                                      @Valid @RequestBody ReservationRequest request) {
+            @Valid @RequestBody ReservationRequest request) {
         return service.update(id, request);
     }
 
+    /**
+     * Removes a reservation.
+     */
     @Operation(summary = "Cancel a reservation")
     @ApiResponse(responseCode = "204", description = "Removed")
     @ApiResponse(responseCode = "404", description = ApiErrorResponses.NOT_FOUND,

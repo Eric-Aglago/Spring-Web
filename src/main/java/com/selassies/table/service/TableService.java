@@ -20,16 +20,27 @@ public class TableService {
         this.tables = tables;
     }
 
+    /**
+     * Lists all tables.
+     */
     public List<TableResponse> list() {
         return tables.findAll().stream()
                 .map(this::toResponse)
                 .toList();
     }
 
+    /**
+     * Returns one table.
+     *
+     * @throws NotFoundException when the table does not exist
+     */
     public TableResponse get(Long id) {
         return toResponse(find(id));
     }
 
+    /**
+     * Adds a table.
+     */
     public TableResponse create(TableRequest request) {
         DiningTable table = new DiningTable(null, request.label(), request.seats(),
                 request.area());

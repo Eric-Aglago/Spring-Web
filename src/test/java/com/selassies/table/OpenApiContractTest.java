@@ -1,4 +1,4 @@
-package com.selassies.table.booking;
+package com.selassies.table;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;

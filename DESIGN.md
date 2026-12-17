@@ -89,8 +89,8 @@ The key lookup happens **before** the slot check. That's why the retry in row 2 
 ## 7. Where the logic lives (layers)
 
 - **`BookingController`** handles HTTP only: reads the header and body, triggers `@Valid`, calls the service, builds the 201 + `Location`. No business rules.
-- **`BookingService`** holds all the rules: idempotency lookup, seat check, opening hours, locking, status changes, the history log. Dependencies come in through the constructor.
-- **`AvailabilityService`** owns the slot rule (which sittings hold a table). Both `BookingService` and the availability endpoint use it, so the rule exists once.
+- **`BookingService`** holds all the rules: idempotency lookup, seat check, locking, status changes, the history log. Dependencies come in through the constructor.
+- **`AvailabilityService`** owns the sitting rules (opening hours, and which sittings hold a table). Both `BookingService` and the availability endpoint use it, so the rule exists once.
 - **`BookingMapper`** converts DTOs to and from the domain, so the `Booking` entity never reaches a controller.
 - **`BookingRepository`** + **`IdempotencyKeyStore`** do in-memory storage only, the same style as the existing repositories.
 - **`GlobalExceptionHandler`** (existing) is extended with `ConflictException` -> 409, `IdempotencyKeyReuseException` -> 422, `InvalidFieldException` -> 400 with `fields`, and a missing header -> 400. Malformed JSON, a bad path id or a missing query parameter on the **new** endpoints -> 400 via `BookingRequestErrorHandler` (see §9). All of them use the same `ApiError` shape.

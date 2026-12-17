@@ -24,10 +24,16 @@ public class IdempotencyKeyStore {
 
     private final Map<String, Entry> entries = new ConcurrentHashMap<>();
 
+    /**
+     * Finds what a key was first used for.
+     */
     public Optional<Entry> find(String key) {
         return Optional.ofNullable(entries.get(key));
     }
 
+    /**
+     * Records what a key was first used for.
+     */
     public void save(String key, Entry entry) {
         entries.put(key, entry);
     }

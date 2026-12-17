@@ -25,6 +25,9 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
         TableAvailabilityController.class})
 public class BookingRequestErrorHandler {
 
+    /**
+     * A required query parameter is missing: 400.
+     */
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ApiError> missingParameter(MissingServletRequestParameterException ex) {
         return GlobalExceptionHandler.build(HttpStatus.BAD_REQUEST,
@@ -32,6 +35,9 @@ public class BookingRequestErrorHandler {
                 Map.of(ex.getParameterName(), "is required"));
     }
 
+    /**
+     * A path or query value has the wrong type: 400.
+     */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> typeMismatch(MethodArgumentTypeMismatchException ex) {
         return GlobalExceptionHandler.build(HttpStatus.BAD_REQUEST,
@@ -39,6 +45,9 @@ public class BookingRequestErrorHandler {
                 Map.of(ex.getName(), "has an invalid format"));
     }
 
+    /**
+     * The body is missing or not valid JSON: 400.
+     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> unreadable(HttpMessageNotReadableException ex) {
         return GlobalExceptionHandler.build(HttpStatus.BAD_REQUEST,

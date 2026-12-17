@@ -40,24 +40,36 @@ public class GlobalExceptionHandler {
      */
     @Schema(name = "ApiError", description = "The error body of every 4xx response")
     public record ApiError(Instant timestamp, int status, String error, String message,
-                           Map<String, String> fields) {
+            Map<String, String> fields) {
     }
 
+    /**
+     * Unknown table, reservation or booking: 404.
+     */
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ApiError> notFound(NotFoundException ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage(), Map.of());
     }
 
+    /**
+     * The request clashes with current state: 409.
+     */
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ApiError> conflict(ConflictException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), Map.of());
     }
 
+    /**
+     * An idempotency key was reused with a different body: 422.
+     */
     @ExceptionHandler(IdempotencyKeyReuseException.class)
     public ResponseEntity<ApiError> keyReused(IdempotencyKeyReuseException ex) {
         return build(HttpStatus.UNPROCESSABLE_CONTENT, ex.getMessage(), Map.of());
     }
 
+    /**
+     * Bean Validation failed: 400 with each bad field.
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> invalid(MethodArgumentNotValidException ex) {
         Map<String, String> fields = new LinkedHashMap<>();
@@ -66,12 +78,18 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, INVALID_REQUEST, fields);
     }
 
+    /**
+     * A business rule on one field was broken: 400 with that field.
+     */
     @ExceptionHandler(InvalidFieldException.class)
     public ResponseEntity<ApiError> invalidField(InvalidFieldException ex) {
         return build(HttpStatus.BAD_REQUEST, INVALID_REQUEST,
                 Map.of(ex.getField(), ex.getMessage()));
     }
 
+    /**
+     * A required header is missing: 400.
+     */
     @ExceptionHandler(MissingRequestHeaderException.class)
     public ResponseEntity<ApiError> missingHeader(MissingRequestHeaderException ex) {
         return build(HttpStatus.BAD_REQUEST, INVALID_REQUEST,
@@ -82,7 +100,7 @@ public class GlobalExceptionHandler {
      * Builds an error response in the shared shape. Every handler in this package uses it.
      */
     static ResponseEntity<ApiError> build(HttpStatus status, String message,
-                                          Map<String, String> fields) {
+            Map<String, String> fields) {
         log.info("Request rejected with {}: {}", status.value(), message);
         ApiError body = new ApiError(Instant.now(), status.value(), status.getReasonPhrase(),
                 message, fields);

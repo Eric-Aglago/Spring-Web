@@ -1,6 +1,5 @@
 package com.selassies.table.service;
 
-import com.selassies.table.config.BookingProperties;
 import com.selassies.table.dto.BookingRequest;
 import com.selassies.table.dto.BookingResponse;
 import com.selassies.table.exception.ConflictException;
@@ -40,19 +39,17 @@ public class BookingService {
     private final IdempotencyKeyStore keys;
     private final AvailabilityService availability;
     private final BookingMapper mapper;
-    private final BookingProperties properties;
     private final Clock clock;
     private final Object writeLock = new Object();
 
     public BookingService(BookingRepository bookings, DiningTableRepository tables,
-                          IdempotencyKeyStore keys, AvailabilityService availability,
-                          BookingMapper mapper, BookingProperties properties, Clock clock) {
+            IdempotencyKeyStore keys, AvailabilityService availability,
+            BookingMapper mapper, Clock clock) {
         this.bookings = bookings;
         this.tables = tables;
         this.keys = keys;
         this.availability = availability;
         this.mapper = mapper;
-        this.properties = properties;
         this.clock = clock;
     }
 
@@ -74,7 +71,7 @@ public class BookingService {
             }
             DiningTable table = requireTable(details.tableId());
             requireSeats(table, details.partySize());
-            requireOpeningHours(details.time());
+            availability.requireWithinOpeningHours(details.time());
             requireFreeSitting(details);
             Booking saved = bookings.save(Booking.confirmed(details, clock.instant()));
             keys.save(idempotencyKey, new IdempotencyKeyStore.Entry(details, saved.getId()));
@@ -84,6 +81,11 @@ public class BookingService {
         }
     }
 
+    /**
+     * Returns one booking with its history.
+     *
+     * @throws NotFoundException when the booking does not exist
+     */
     public BookingResponse get(Long id) {
         return mapper.toResponse(find(id));
     }
@@ -142,13 +144,6 @@ public class BookingService {
         if (partySize > table.getSeats()) {
             throw new InvalidFieldException("partySize", "exceeds the " + table.getSeats()
                     + " seats at table " + table.getLabel());
-        }
-    }
-
-    private void requireOpeningHours(LocalTime time) {
-        if (time.isBefore(properties.firstSitting()) || time.isAfter(properties.lastSitting())) {
-            throw new InvalidFieldException("time", "must be between "
-                    + properties.firstSitting() + " and " + properties.lastSitting());
         }
     }
 

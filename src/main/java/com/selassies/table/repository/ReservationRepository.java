@@ -30,18 +30,27 @@ public class ReservationRepository {
                 "Kofi Mensah", "0201234567"));
     }
 
+    /**
+     * Returns every reservation in id order.
+     */
     public List<Reservation> findAll() {
         return store.values().stream()
                 .sorted(Comparator.comparing(Reservation::getId))
                 .toList();
     }
 
+    /**
+     * Returns the reservations on one day.
+     */
     public List<Reservation> findByDate(LocalDate date) {
         return findAll().stream()
                 .filter(reservation -> reservation.getDate().equals(date))
                 .toList();
     }
 
+    /**
+     * Finds a reservation by id.
+     */
     public Optional<Reservation> findById(Long id) {
         return Optional.ofNullable(store.get(id));
     }
@@ -60,6 +69,9 @@ public class ReservationRepository {
         return saved;
     }
 
+    /**
+     * Removes a reservation if present.
+     */
     public void deleteById(Long id) {
         store.remove(id);
     }

@@ -2,6 +2,7 @@ package com.selassies.table.service;
 
 import com.selassies.table.config.BookingProperties;
 import com.selassies.table.dto.AvailabilityResponse;
+import com.selassies.table.exception.InvalidFieldException;
 import com.selassies.table.exception.NotFoundException;
 import com.selassies.table.model.Booking;
 import com.selassies.table.model.Reservation;
@@ -18,8 +19,9 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 
 /**
- * Knows which sittings hold a table. A table is held by every confirmed booking and every
- * reservation made through the original endpoints, for one sitting length from its start.
+ * Owns the sitting rules: opening hours, and which sittings hold a table. A table is held
+ * by every confirmed booking and every reservation made through the original endpoints,
+ * for one sitting length from its start.
  */
 @Service
 public class AvailabilityService {
@@ -30,7 +32,7 @@ public class AvailabilityService {
     private final BookingProperties properties;
 
     public AvailabilityService(BookingRepository bookings, ReservationRepository reservations,
-                               DiningTableRepository tables, BookingProperties properties) {
+            DiningTableRepository tables, BookingProperties properties) {
         this.bookings = bookings;
         this.reservations = reservations;
         this.tables = tables;
@@ -67,6 +69,18 @@ public class AvailabilityService {
         return heldSittings(tableId, date).stream()
                 .filter(held -> overlaps(held, time))
                 .findFirst();
+    }
+
+    /**
+     * Checks that a sitting may start at the given time.
+     *
+     * @throws InvalidFieldException when the time is outside opening hours
+     */
+    void requireWithinOpeningHours(LocalTime time) {
+        if (time.isBefore(properties.firstSitting()) || time.isAfter(properties.lastSitting())) {
+            throw new InvalidFieldException("time", "must be between "
+                    + properties.firstSitting() + " and " + properties.lastSitting());
+        }
     }
 
     LocalTime endOf(LocalTime start) {

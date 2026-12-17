@@ -11,6 +11,9 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 @ConfigurationPropertiesScan
 public class RestaurantApiApplication {
 
+    /**
+     * Starts the API.
+     */
     public static void main(String[] args) {
         SpringApplication.run(RestaurantApiApplication.class, args);
     }

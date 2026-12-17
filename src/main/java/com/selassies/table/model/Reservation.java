@@ -17,7 +17,7 @@ public class Reservation {
     private final String phone;
 
     public Reservation(Long id, Long tableId, LocalDate date, LocalTime time,
-                       int partySize, String guestName, String phone) {
+            int partySize, String guestName, String phone) {
         this.id = id;
         this.tableId = tableId;
         this.date = date;

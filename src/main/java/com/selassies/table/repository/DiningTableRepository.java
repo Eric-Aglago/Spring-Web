@@ -25,16 +25,25 @@ public class DiningTableRepository {
         save(new DiningTable(null, "T4", 6, "Terrace"));
     }
 
+    /**
+     * Returns every table in id order.
+     */
     public List<DiningTable> findAll() {
         return store.values().stream()
                 .sorted(Comparator.comparing(DiningTable::getId))
                 .toList();
     }
 
+    /**
+     * Finds a table by id.
+     */
     public Optional<DiningTable> findById(Long id) {
         return Optional.ofNullable(store.get(id));
     }
 
+    /**
+     * Tells whether a table with this id exists.
+     */
     public boolean existsById(Long id) {
         return store.containsKey(id);
     }
@@ -50,6 +59,9 @@ public class DiningTableRepository {
         return saved;
     }
 
+    /**
+     * Removes a table if present.
+     */
     public void deleteById(Long id) {
         store.remove(id);
     }
