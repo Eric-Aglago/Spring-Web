@@ -3,10 +3,12 @@ package com.selassies.table.dto;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+/**
+ * Body of the original {@code POST} and {@code PUT /api/reservations} endpoints.
+ */
 public record ReservationRequest(
         @NotNull Long tableId,
         @NotNull LocalDate date,
